@@ -6,6 +6,7 @@ const Promise = require('bluebird')
 const _ = require('lodash')
 const depthLimit = require('graphql-depth-limit')
 const { createComplexityLimitRule } = require('graphql-validation-complexity')
+const ruleNoDuplicateFields = require('../graph/validation/ruleNoDuplicateFields')
 
 /* global WIKI */
 
@@ -132,7 +133,8 @@ module.exports = {
             WIKI.logger.info(`GraphQL Query Cost: ${cost}`)
           },
           createError: (max, actual) => new Error(`GraphQL query too complex: ${actual}. Max allowed: ${max}`)
-        })
+        }),
+        ruleNoDuplicateFields
       ],
       subscriptions: {
         onConnect: (connectionParams, webSocket) => {

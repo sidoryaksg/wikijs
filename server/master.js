@@ -9,6 +9,7 @@ const KnexSessionStore = require('connect-session-knex')(session)
 const favicon = require('serve-favicon')
 const path = require('path')
 const _ = require('lodash')
+const rateLimit = require('express-rate-limit')
 
 /* global WIKI */
 
@@ -90,8 +91,25 @@ module.exports = async () => {
   // ----------------------------------------
   // GraphQL Server
   // ----------------------------------------
+  // CMA
+  // ========================================
+  // GRAPHQL RATE LIMITING (Anti-DDoS)
+  // ========================================
+  // ----------------------------------------
+  // GraphQL Server + Rate Limiting
+  // ----------------------------------------
+  // const rateLimit = require('express-rate-limit')
 
-  app.use(bodyParser.json({ limit: WIKI.config.bodyParserLimit || '1mb' }))
+  const graphqlLimiter = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 10, // max 10 requests
+    message: 'Too many GraphQL requests. Please try again later.'
+  })
+
+  app.use('/graphql', graphqlLimiter)
+
+  app.use(bodyParser.json({ limit: WIKI.config.bodyParserLimit || '0.01mb' }))
+  // /CMA //
   await WIKI.servers.startGraphQL()
 
   // ----------------------------------------
@@ -129,8 +147,7 @@ module.exports = async () => {
     image: '',
     url: '/'
   }
-  app.locals.devMode = WIKI.devMode
-
+  // app.locals.devMode = WIKI.devMode
   // ----------------------------------------
   // HMR (Dev Mode Only)
   // ----------------------------------------
